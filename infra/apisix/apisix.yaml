@@ -22,6 +22,7 @@ routes:
   - id: corrad-next-ui
     name: corrad-next-ui
     uri: /*
+    priority: -100
     plugins:
       request-id: {}
     upstream:
@@ -42,6 +43,10 @@ routes:
             x-request-id: "$request_id"
     upstream:
       type: roundrobin
+      timeout:
+        connect: 3
+        send: 10
+        read: 30
       nodes:
         "host.docker.internal:4000": 1
 
@@ -58,6 +63,10 @@ routes:
             x-request-id: "$request_id"
     upstream:
       type: roundrobin
+      timeout:
+        connect: 3
+        send: 10
+        read: 30
       nodes:
         "host.docker.internal:4000": 1
 
@@ -70,8 +79,24 @@ routes:
         headers:
           set:
             x-request-id: "$request_id"
+      cors:
+        allow_origins: "http://localhost:5173"
+        allow_methods: "GET,POST,PUT,PATCH,DELETE,OPTIONS"
+        allow_headers: "Content-Type,Authorization,X-Requested-With,x-csrf-token"
+        allow_credential: true
+        max_age: 3600
+        expose_headers: "x-request-id"
+      http-logger:
+        uri: http://logstash:8080/apisix/logs
+        batch_max_size: 1
+        include_req_body: false
+        include_resp_body: false
     upstream:
       type: roundrobin
+      timeout:
+        connect: 3
+        send: 10
+        read: 30
       nodes:
         "host.docker.internal:4000": 1
 
@@ -80,14 +105,31 @@ routes:
     uri: /api/settings
     methods:
       - GET
+      - OPTIONS
     plugins:
       request-id: {}
       proxy-rewrite:
         headers:
           set:
             x-request-id: "$request_id"
+      cors:
+        allow_origins: "http://localhost:5173"
+        allow_methods: "GET,POST,PUT,PATCH,DELETE,OPTIONS"
+        allow_headers: "Content-Type,Authorization,X-Requested-With,x-csrf-token"
+        allow_credential: true
+        max_age: 3600
+        expose_headers: "x-request-id"
+      http-logger:
+        uri: http://logstash:8080/apisix/logs
+        batch_max_size: 1
+        include_req_body: false
+        include_resp_body: false
     upstream:
       type: roundrobin
+      timeout:
+        connect: 3
+        send: 10
+        read: 30
       nodes:
         "host.docker.internal:4000": 1
 
@@ -96,14 +138,31 @@ routes:
     uri: /api/settings
     methods:
       - PUT
+      - OPTIONS
     plugins:
       request-id: {}
       proxy-rewrite:
         headers:
           set:
             x-request-id: "$request_id"
+      cors:
+        allow_origins: "http://localhost:5173"
+        allow_methods: "GET,POST,PUT,PATCH,DELETE,OPTIONS"
+        allow_headers: "Content-Type,Authorization,X-Requested-With,x-csrf-token"
+        allow_credential: true
+        max_age: 3600
+        expose_headers: "x-request-id"
+      http-logger:
+        uri: http://logstash:8080/apisix/logs
+        batch_max_size: 1
+        include_req_body: false
+        include_resp_body: false
     upstream:
       type: roundrobin
+      timeout:
+        connect: 3
+        send: 10
+        read: 30
       nodes:
         "host.docker.internal:4000": 1
 
@@ -113,14 +172,31 @@ routes:
     methods:
       - GET
       - PUT
+      - OPTIONS
     plugins:
       request-id: {}
       proxy-rewrite:
         headers:
           set:
             x-request-id: "$request_id"
+      cors:
+        allow_origins: "http://localhost:5173"
+        allow_methods: "GET,POST,PUT,PATCH,DELETE,OPTIONS"
+        allow_headers: "Content-Type,Authorization,X-Requested-With,x-csrf-token"
+        allow_credential: true
+        max_age: 3600
+        expose_headers: "x-request-id"
+      http-logger:
+        uri: http://logstash:8080/apisix/logs
+        batch_max_size: 1
+        include_req_body: false
+        include_resp_body: false
     upstream:
       type: roundrobin
+      timeout:
+        connect: 3
+        send: 10
+        read: 30
       nodes:
         "host.docker.internal:4000": 1
 
@@ -137,6 +213,10 @@ routes:
             x-request-id: "$request_id"
     upstream:
       type: roundrobin
+      timeout:
+        connect: 3
+        send: 10
+        read: 30
       nodes:
         "host.docker.internal:4000": 1
 
@@ -145,14 +225,31 @@ routes:
     uri: /api/media
     methods:
       - GET
+      - OPTIONS
     plugins:
       request-id: {}
       proxy-rewrite:
         headers:
           set:
             x-request-id: "$request_id"
+      cors:
+        allow_origins: "http://localhost:5173"
+        allow_methods: "GET,POST,PUT,PATCH,DELETE,OPTIONS"
+        allow_headers: "Content-Type,Authorization,X-Requested-With,x-csrf-token"
+        allow_credential: true
+        max_age: 3600
+        expose_headers: "x-request-id"
+      http-logger:
+        uri: http://logstash:8080/apisix/logs
+        batch_max_size: 1
+        include_req_body: false
+        include_resp_body: false
     upstream:
       type: roundrobin
+      timeout:
+        connect: 3
+        send: 10
+        read: 30
       nodes:
         "host.docker.internal:4000": 1
 
@@ -163,14 +260,31 @@ routes:
       - POST
       - DELETE
       - GET
+      - OPTIONS
     plugins:
       request-id: {}
       proxy-rewrite:
         headers:
           set:
             x-request-id: "$request_id"
+      cors:
+        allow_origins: "http://localhost:5173"
+        allow_methods: "GET,POST,PUT,PATCH,DELETE,OPTIONS"
+        allow_headers: "Content-Type,Authorization,X-Requested-With,x-csrf-token"
+        allow_credential: true
+        max_age: 3600
+        expose_headers: "x-request-id"
+      http-logger:
+        uri: http://logstash:8080/apisix/logs
+        batch_max_size: 1
+        include_req_body: false
+        include_resp_body: false
     upstream:
       type: roundrobin
+      timeout:
+        connect: 3
+        send: 10
+        read: 30
       nodes:
         "host.docker.internal:4000": 1
 
@@ -179,14 +293,31 @@ routes:
     uri: /api/system/endpoints
     methods:
       - GET
+      - OPTIONS
     plugins:
       request-id: {}
       proxy-rewrite:
         headers:
           set:
             x-request-id: "$request_id"
+      cors:
+        allow_origins: "http://localhost:5173"
+        allow_methods: "GET,POST,PUT,PATCH,DELETE,OPTIONS"
+        allow_headers: "Content-Type,Authorization,X-Requested-With,x-csrf-token"
+        allow_credential: true
+        max_age: 3600
+        expose_headers: "x-request-id"
+      http-logger:
+        uri: http://logstash:8080/apisix/logs
+        batch_max_size: 1
+        include_req_body: false
+        include_resp_body: false
     upstream:
       type: roundrobin
+      timeout:
+        connect: 3
+        send: 10
+        read: 30
       nodes:
         "host.docker.internal:4000": 1
 
@@ -195,14 +326,32 @@ routes:
     uri: /api/system/*
     methods:
       - GET
+      - POST
+      - OPTIONS
     plugins:
       request-id: {}
       proxy-rewrite:
         headers:
           set:
             x-request-id: "$request_id"
+      cors:
+        allow_origins: "http://localhost:5173"
+        allow_methods: "GET,POST,PUT,PATCH,DELETE,OPTIONS"
+        allow_headers: "Content-Type,Authorization,X-Requested-With,x-csrf-token"
+        allow_credential: true
+        max_age: 3600
+        expose_headers: "x-request-id"
+      http-logger:
+        uri: http://logstash:8080/apisix/logs
+        batch_max_size: 1
+        include_req_body: false
+        include_resp_body: false
     upstream:
       type: roundrobin
+      timeout:
+        connect: 3
+        send: 10
+        read: 30
       nodes:
         "host.docker.internal:4000": 1
 
@@ -211,14 +360,205 @@ routes:
     uri: /api/monitoring/*
     methods:
       - GET
+      - OPTIONS
     plugins:
       request-id: {}
       proxy-rewrite:
         headers:
           set:
             x-request-id: "$request_id"
+      cors:
+        allow_origins: "http://localhost:5173"
+        allow_methods: "GET,POST,PUT,PATCH,DELETE,OPTIONS"
+        allow_headers: "Content-Type,Authorization,X-Requested-With,x-csrf-token"
+        allow_credential: true
+        max_age: 3600
+        expose_headers: "x-request-id"
+      http-logger:
+        uri: http://logstash:8080/apisix/logs
+        batch_max_size: 1
+        include_req_body: false
+        include_resp_body: false
     upstream:
       type: roundrobin
+      timeout:
+        connect: 3
+        send: 10
+        read: 30
+      nodes:
+        "host.docker.internal:4000": 1
+
+  - id: cms-api-observability-local
+    name: cms-api-observability-local
+    uri: /api/observability/*
+    methods:
+      - GET
+      - PUT
+      - OPTIONS
+    plugins:
+      request-id: {}
+      proxy-rewrite:
+        headers:
+          set:
+            x-request-id: "$request_id"
+      cors:
+        allow_origins: "http://localhost:5173"
+        allow_methods: "GET,POST,PUT,PATCH,DELETE,OPTIONS"
+        allow_headers: "Content-Type,Authorization,X-Requested-With,x-csrf-token"
+        allow_credential: true
+        max_age: 3600
+        expose_headers: "x-request-id"
+      http-logger:
+        uri: http://logstash:8080/apisix/logs
+        batch_max_size: 1
+        include_req_body: false
+        include_resp_body: false
+    upstream:
+      type: roundrobin
+      timeout:
+        connect: 3
+        send: 10
+        read: 30
+      nodes:
+        "host.docker.internal:4000": 1
+
+  - id: cms-api-users-local
+    name: cms-api-users-local
+    uri: /api/users/*
+    methods:
+      - GET
+      - POST
+      - PUT
+      - DELETE
+      - OPTIONS
+    plugins:
+      request-id: {}
+      proxy-rewrite:
+        headers:
+          set:
+            x-request-id: "$request_id"
+      cors:
+        allow_origins: "http://localhost:5173"
+        allow_methods: "GET,POST,PUT,PATCH,DELETE,OPTIONS"
+        allow_headers: "Content-Type,Authorization,X-Requested-With,x-csrf-token"
+        allow_credential: true
+        max_age: 3600
+        expose_headers: "x-request-id"
+      http-logger:
+        uri: http://logstash:8080/apisix/logs
+        batch_max_size: 1
+        include_req_body: false
+        include_resp_body: false
+    upstream:
+      type: roundrobin
+      timeout:
+        connect: 3
+        send: 10
+        read: 30
+      nodes:
+        "host.docker.internal:4000": 1
+
+  - id: cms-api-users-local-root
+    name: cms-api-users-local-root
+    uri: /api/users
+    methods:
+      - GET
+      - POST
+      - OPTIONS
+    plugins:
+      request-id: {}
+      proxy-rewrite:
+        headers:
+          set:
+            x-request-id: "$request_id"
+      cors:
+        allow_origins: "http://localhost:5173"
+        allow_methods: "GET,POST,PUT,PATCH,DELETE,OPTIONS"
+        allow_headers: "Content-Type,Authorization,X-Requested-With,x-csrf-token"
+        allow_credential: true
+        max_age: 3600
+        expose_headers: "x-request-id"
+      http-logger:
+        uri: http://logstash:8080/apisix/logs
+        batch_max_size: 1
+        include_req_body: false
+        include_resp_body: false
+    upstream:
+      type: roundrobin
+      timeout:
+        connect: 3
+        send: 10
+        read: 30
+      nodes:
+        "host.docker.internal:4000": 1
+
+  - id: cms-api-roles-local
+    name: cms-api-roles-local
+    uri: /api/roles/*
+    methods:
+      - GET
+      - POST
+      - PUT
+      - DELETE
+      - OPTIONS
+    plugins:
+      request-id: {}
+      proxy-rewrite:
+        headers:
+          set:
+            x-request-id: "$request_id"
+      cors:
+        allow_origins: "http://localhost:5173"
+        allow_methods: "GET,POST,PUT,PATCH,DELETE,OPTIONS"
+        allow_headers: "Content-Type,Authorization,X-Requested-With,x-csrf-token"
+        allow_credential: true
+        max_age: 3600
+        expose_headers: "x-request-id"
+      http-logger:
+        uri: http://logstash:8080/apisix/logs
+        batch_max_size: 1
+        include_req_body: false
+        include_resp_body: false
+    upstream:
+      type: roundrobin
+      timeout:
+        connect: 3
+        send: 10
+        read: 30
+      nodes:
+        "host.docker.internal:4000": 1
+
+  - id: cms-api-roles-local-root
+    name: cms-api-roles-local-root
+    uri: /api/roles
+    methods:
+      - GET
+      - POST
+      - OPTIONS
+    plugins:
+      request-id: {}
+      proxy-rewrite:
+        headers:
+          set:
+            x-request-id: "$request_id"
+      cors:
+        allow_origins: "http://localhost:5173"
+        allow_methods: "GET,POST,PUT,PATCH,DELETE,OPTIONS"
+        allow_headers: "Content-Type,Authorization,X-Requested-With,x-csrf-token"
+        allow_credential: true
+        max_age: 3600
+        expose_headers: "x-request-id"
+      http-logger:
+        uri: http://logstash:8080/apisix/logs
+        batch_max_size: 1
+        include_req_body: false
+        include_resp_body: false
+    upstream:
+      type: roundrobin
+      timeout:
+        connect: 3
+        send: 10
+        read: 30
       nodes:
         "host.docker.internal:4000": 1
 
@@ -240,13 +580,37 @@ routes:
             x-auth-provider: "authentik"
             x-gateway-secret: "replace-with-shared-secret"
             x-request-id: "$request_id"
+      cors:
+        allow_origins: "http://localhost:5173"
+        allow_methods: "GET,POST,PUT,PATCH,DELETE,OPTIONS"
+        allow_headers: "Content-Type,Authorization,X-Requested-With,x-csrf-token"
+        allow_credential: true
+        max_age: 3600
+        expose_headers: "x-request-id"
       http-logger:
         uri: http://logstash:8080/apisix/logs
         batch_max_size: 1
         include_req_body: false
         include_resp_body: false
+      api-breaker:
+        break_response_code: 502
+        unhealthy:
+          http_statuses:
+            - 500
+            - 502
+            - 503
+          failures: 3
+        healthy:
+          http_statuses:
+            - 200
+          successes: 1
+        max_breaker_sec: 60
     upstream:
       type: roundrobin
+      timeout:
+        connect: 3
+        send: 10
+        read: 30
       nodes:
         "host.docker.internal:4000": 1
 
@@ -263,6 +627,10 @@ routes:
             x-request-id: "$request_id"
     upstream:
       type: roundrobin
+      timeout:
+        connect: 3
+        send: 10
+        read: 30
       nodes:
         "e-sewaan.internal:8080": 1
 
@@ -287,8 +655,32 @@ routes:
         batch_max_size: 1
         include_req_body: false
         include_resp_body: false
+      limit-count:
+        count: 6000
+        time_window: 60
+        rejected_code: 429
+        policy: "local"
+        key_type: "var"
+        key: "remote_addr"
+      api-breaker:
+        break_response_code: 502
+        unhealthy:
+          http_statuses:
+            - 500
+            - 502
+            - 503
+          failures: 3
+        healthy:
+          http_statuses:
+            - 200
+          successes: 1
+        max_breaker_sec: 60
     upstream:
       type: roundrobin
+      timeout:
+        connect: 3
+        send: 10
+        read: 30
       nodes:
         "e-sewaan.internal:8080": 1
 
@@ -305,6 +697,10 @@ routes:
             x-request-id: "$request_id"
     upstream:
       type: roundrobin
+      timeout:
+        connect: 3
+        send: 10
+        read: 30
       nodes:
         "e-hartanah.internal:8080": 1
 
@@ -329,8 +725,32 @@ routes:
         batch_max_size: 1
         include_req_body: false
         include_resp_body: false
+      limit-count:
+        count: 6000
+        time_window: 60
+        rejected_code: 429
+        policy: "local"
+        key_type: "var"
+        key: "remote_addr"
+      api-breaker:
+        break_response_code: 502
+        unhealthy:
+          http_statuses:
+            - 500
+            - 502
+            - 503
+          failures: 3
+        healthy:
+          http_statuses:
+            - 200
+          successes: 1
+        max_breaker_sec: 60
     upstream:
       type: roundrobin
+      timeout:
+        connect: 3
+        send: 10
+        read: 30
       nodes:
         "e-hartanah.internal:8080": 1
 
@@ -347,6 +767,10 @@ routes:
             x-request-id: "$request_id"
     upstream:
       type: roundrobin
+      timeout:
+        connect: 3
+        send: 10
+        read: 30
       nodes:
         "educenter.internal:8080": 1
 
@@ -371,8 +795,32 @@ routes:
         batch_max_size: 1
         include_req_body: false
         include_resp_body: false
+      limit-count:
+        count: 6000
+        time_window: 60
+        rejected_code: 429
+        policy: "local"
+        key_type: "var"
+        key: "remote_addr"
+      api-breaker:
+        break_response_code: 502
+        unhealthy:
+          http_statuses:
+            - 500
+            - 502
+            - 503
+          failures: 3
+        healthy:
+          http_statuses:
+            - 200
+          successes: 1
+        max_breaker_sec: 60
     upstream:
       type: roundrobin
+      timeout:
+        connect: 3
+        send: 10
+        read: 30
       nodes:
         "educenter.internal:8080": 1
 
@@ -380,5 +828,11 @@ global_rules:
   - id: observability-defaults
     plugins:
       prometheus: {}
+      limit-req:
+        rate: 100
+        burst: 50
+        rejected_code: 429
+        key_type: "var"
+        key: "remote_addr"
 
 #END
