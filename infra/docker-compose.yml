@@ -1,0 +1,181 @@
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-corrad_trustlayer}
+      MYSQL_USER: ${MYSQL_USER:-corrad}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-corrad}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-rootpass}
+    ports:
+      - "${MYSQL_PORT:-3306}:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+  etcd:
+    image: quay.io/coreos/etcd:v3.5.14
+    command:
+      - /usr/local/bin/etcd
+      - --name=etcd0
+      - --advertise-client-urls=http://etcd:2379
+      - --listen-client-urls=http://0.0.0.0:2379
+    ports:
+      - "2379:2379"
+
+  apisix:
+    image: apache/apisix:3.9.1-debian
+    depends_on:
+      - etcd
+      - logstash
+    volumes:
+      - ./apisix/config.yaml:/usr/local/apisix/conf/config.yaml:ro
+      - ./apisix/apisix.yaml:/usr/local/apisix/conf/apisix.yaml:ro
+    ports:
+      - "${APISIX_HTTP_PORT:-9080}:9080"
+      - "${APISIX_HTTPS_PORT:-9443}:9443"
+      - "9091:9091"
+    environment:
+      OIDC_DISCOVERY_URL: ${OIDC_DISCOVERY_URL}
+      OIDC_CLIENT_ID: ${OIDC_CLIENT_ID}
+      OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET}
+      OIDC_REALM: ${OIDC_REALM}
+      GATEWAY_SHARED_SECRET: ${GATEWAY_SHARED_SECRET}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  api-server:
+    image: node:22-alpine
+    profiles:
+      - app
+    working_dir: /workspace
+    command: sh -c "npm install && npm run dev:api"
+    volumes:
+      - ../:/workspace
+    environment:
+      PORT: 4000
+      NODE_ENV: development
+      CORS_ORIGIN: http://localhost:5173
+      DATABASE_URL: mysql://${MYSQL_USER:-corrad}:${MYSQL_PASSWORD:-corrad}@mysql:3306/${MYSQL_DATABASE:-corrad_trustlayer}
+      TRUSTED_GATEWAY_SECRET: ${GATEWAY_SHARED_SECRET:-replace-with-shared-secret}
+      GATEWAY_AUTH_ENABLED: "true"
+    depends_on:
+      - mysql
+      - logstash
+    ports:
+      - "4000:4000"
+    logging:
+      driver: gelf
+      options:
+        gelf-address: "udp://127.0.0.1:12201"
+        tag: "api-server"
+
+  authentik-postgresql:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${AUTHENTIK_DB_NAME:-authentik}
+      POSTGRES_USER: ${AUTHENTIK_DB_USER:-authentik}
+      POSTGRES_PASSWORD: ${AUTHENTIK_DB_PASSWORD:-authentik}
+    volumes:
+      - authentik_db:/var/lib/postgresql/data
+
+  authentik-redis:
+    image: redis:7-alpine
+    command: redis-server --requirepass ${AUTHENTIK_REDIS_PASSWORD:-authentik}
+
+  authentik-server:
+    image: ghcr.io/goauthentik/server:latest
+    command: server
+    depends_on:
+      - authentik-postgresql
+      - authentik-redis
+    environment:
+      AUTHENTIK_SECRET_KEY: ${AUTHENTIK_SECRET_KEY}
+      AUTHENTIK_POSTGRESQL__HOST: authentik-postgresql
+      AUTHENTIK_POSTGRESQL__NAME: ${AUTHENTIK_DB_NAME:-authentik}
+      AUTHENTIK_POSTGRESQL__USER: ${AUTHENTIK_DB_USER:-authentik}
+      AUTHENTIK_POSTGRESQL__PASSWORD: ${AUTHENTIK_DB_PASSWORD:-authentik}
+      AUTHENTIK_REDIS__HOST: authentik-redis
+      AUTHENTIK_REDIS__PASSWORD: ${AUTHENTIK_REDIS_PASSWORD:-authentik}
+      AUTHENTIK_BOOTSTRAP_PASSWORD: ${AUTHENTIK_BOOTSTRAP_PASSWORD:-change-me-now}
+      AUTHENTIK_BOOTSTRAP_EMAIL: ${AUTHENTIK_BOOTSTRAP_EMAIL:-admin@corrad.local}
+    ports:
+      - "${AUTHENTIK_HTTP_PORT:-9000}:9000"
+
+  authentik-worker:
+    image: ghcr.io/goauthentik/server:latest
+    command: worker
+    depends_on:
+      - authentik-postgresql
+      - authentik-redis
+    environment:
+      AUTHENTIK_SECRET_KEY: ${AUTHENTIK_SECRET_KEY}
+      AUTHENTIK_POSTGRESQL__HOST: authentik-postgresql
+      AUTHENTIK_POSTGRESQL__NAME: ${AUTHENTIK_DB_NAME:-authentik}
+      AUTHENTIK_POSTGRESQL__USER: ${AUTHENTIK_DB_USER:-authentik}
+      AUTHENTIK_POSTGRESQL__PASSWORD: ${AUTHENTIK_DB_PASSWORD:-authentik}
+      AUTHENTIK_REDIS__HOST: authentik-redis
+      AUTHENTIK_REDIS__PASSWORD: ${AUTHENTIK_REDIS_PASSWORD:-authentik}
+
+  prometheus:
+    image: prom/prometheus:v2.53.4
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    ports:
+      - "9090:9090"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  grafana:
+    image: grafana/grafana:11.2.2
+    depends_on:
+      - prometheus
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin12345}
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
+      - ./grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports:
+      - "3000:3000"
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.14.3
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "false"
+      ES_JAVA_OPTS: -Xms512m -Xmx512m
+    volumes:
+      - elastic_data:/usr/share/elasticsearch/data
+    ports:
+      - "${ELASTIC_HTTP_PORT:-9200}:9200"
+
+  logstash:
+    image: docker.elastic.co/logstash/logstash:8.14.3
+    depends_on:
+      - elasticsearch
+    volumes:
+      - ./logstash/pipeline/logstash.conf:/usr/share/logstash/pipeline/logstash.conf:ro
+    ports:
+      - "${LOGSTASH_HTTP_PORT:-8080}:8080"
+      - "${LOGSTASH_GELF_PORT:-12201}:12201/udp"
+
+  kibana:
+    image: docker.elastic.co/kibana/kibana:8.14.3
+    depends_on:
+      - elasticsearch
+    environment:
+      ELASTICSEARCH_HOSTS: http://elasticsearch:9200
+    ports:
+      - "${KIBANA_HTTP_PORT:-5601}:5601"
+
+volumes:
+  mysql_data:
+  authentik_db:
+  prometheus_data:
+  grafana_data:
+  elastic_data:

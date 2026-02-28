@@ -1,0 +1,23 @@
+service_id: sample-service
+service_name: Sample Service
+owner_team: team-platform
+upstream_base_url: http://sample-service.internal:8080
+healthcheck_path: /health
+auth_mode: oidc_gateway
+rate_limit:
+  requests_per_second: 50
+  burst: 100
+routes:
+  - route_name: public-health
+    uri: /sample/health
+    methods: [GET]
+    auth_required: false
+    upstream_path: /health
+  - route_name: protected-api
+    uri: /sample/api/*
+    methods: [GET, POST, PUT, PATCH, DELETE]
+    auth_required: true
+    upstream_path: /api/*
+tags:
+  - domain:sample
+  - env:shared

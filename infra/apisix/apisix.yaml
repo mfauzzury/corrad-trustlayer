@@ -1,0 +1,384 @@
+routes:
+  - id: corrad-admin-web-root
+    name: corrad-admin-web-root
+    uri: /admin
+    plugins:
+      request-id: {}
+      redirect:
+        uri: /admin/
+        ret_code: 301
+
+  - id: corrad-admin-web
+    name: corrad-admin-web
+    uri: /admin/*
+    enable_websocket: true
+    plugins:
+      request-id: {}
+    upstream:
+      type: roundrobin
+      nodes:
+        "host.docker.internal:5173": 1
+
+  - id: corrad-next-ui
+    name: corrad-next-ui
+    uri: /*
+    plugins:
+      request-id: {}
+    upstream:
+      type: roundrobin
+      nodes:
+        "host.docker.internal:3100": 1
+
+  - id: cms-api-health
+    name: cms-api-health
+    uri: /api/health
+    methods:
+      - GET
+    plugins:
+      request-id: {}
+      proxy-rewrite:
+        headers:
+          set:
+            x-request-id: "$request_id"
+    upstream:
+      type: roundrobin
+      nodes:
+        "host.docker.internal:4000": 1
+
+  - id: cms-api-metrics
+    name: cms-api-metrics
+    uri: /api/metrics
+    methods:
+      - GET
+    plugins:
+      request-id: {}
+      proxy-rewrite:
+        headers:
+          set:
+            x-request-id: "$request_id"
+    upstream:
+      type: roundrobin
+      nodes:
+        "host.docker.internal:4000": 1
+
+  - id: cms-api-auth-local
+    name: cms-api-auth-local
+    uri: /api/auth/*
+    plugins:
+      request-id: {}
+      proxy-rewrite:
+        headers:
+          set:
+            x-request-id: "$request_id"
+    upstream:
+      type: roundrobin
+      nodes:
+        "host.docker.internal:4000": 1
+
+  - id: cms-api-settings-public
+    name: cms-api-settings-public
+    uri: /api/settings
+    methods:
+      - GET
+    plugins:
+      request-id: {}
+      proxy-rewrite:
+        headers:
+          set:
+            x-request-id: "$request_id"
+    upstream:
+      type: roundrobin
+      nodes:
+        "host.docker.internal:4000": 1
+
+  - id: cms-api-settings-local-root
+    name: cms-api-settings-local-root
+    uri: /api/settings
+    methods:
+      - PUT
+    plugins:
+      request-id: {}
+      proxy-rewrite:
+        headers:
+          set:
+            x-request-id: "$request_id"
+    upstream:
+      type: roundrobin
+      nodes:
+        "host.docker.internal:4000": 1
+
+  - id: cms-api-settings-local-children
+    name: cms-api-settings-local-children
+    uri: /api/settings/*
+    methods:
+      - GET
+      - PUT
+    plugins:
+      request-id: {}
+      proxy-rewrite:
+        headers:
+          set:
+            x-request-id: "$request_id"
+    upstream:
+      type: roundrobin
+      nodes:
+        "host.docker.internal:4000": 1
+
+  - id: cms-uploads-static
+    name: cms-uploads-static
+    uri: /uploads/*
+    methods:
+      - GET
+    plugins:
+      request-id: {}
+      proxy-rewrite:
+        headers:
+          set:
+            x-request-id: "$request_id"
+    upstream:
+      type: roundrobin
+      nodes:
+        "host.docker.internal:4000": 1
+
+  - id: cms-api-media-local-root
+    name: cms-api-media-local-root
+    uri: /api/media
+    methods:
+      - GET
+    plugins:
+      request-id: {}
+      proxy-rewrite:
+        headers:
+          set:
+            x-request-id: "$request_id"
+    upstream:
+      type: roundrobin
+      nodes:
+        "host.docker.internal:4000": 1
+
+  - id: cms-api-media-local-children
+    name: cms-api-media-local-children
+    uri: /api/media/*
+    methods:
+      - POST
+      - DELETE
+      - GET
+    plugins:
+      request-id: {}
+      proxy-rewrite:
+        headers:
+          set:
+            x-request-id: "$request_id"
+    upstream:
+      type: roundrobin
+      nodes:
+        "host.docker.internal:4000": 1
+
+  - id: cms-api-system-endpoints
+    name: cms-api-system-endpoints
+    uri: /api/system/endpoints
+    methods:
+      - GET
+    plugins:
+      request-id: {}
+      proxy-rewrite:
+        headers:
+          set:
+            x-request-id: "$request_id"
+    upstream:
+      type: roundrobin
+      nodes:
+        "host.docker.internal:4000": 1
+
+  - id: cms-api-system-local
+    name: cms-api-system-local
+    uri: /api/system/*
+    methods:
+      - GET
+    plugins:
+      request-id: {}
+      proxy-rewrite:
+        headers:
+          set:
+            x-request-id: "$request_id"
+    upstream:
+      type: roundrobin
+      nodes:
+        "host.docker.internal:4000": 1
+
+  - id: cms-api-monitoring-local
+    name: cms-api-monitoring-local
+    uri: /api/monitoring/*
+    methods:
+      - GET
+    plugins:
+      request-id: {}
+      proxy-rewrite:
+        headers:
+          set:
+            x-request-id: "$request_id"
+    upstream:
+      type: roundrobin
+      nodes:
+        "host.docker.internal:4000": 1
+
+  - id: cms-api-protected
+    name: cms-api-protected
+    uri: /api/*
+    plugins:
+      request-id: {}
+      openid-connect:
+        bearer_only: true
+        discovery: "http://authentik-server:9000/application/o/corrad/.well-known/openid-configuration"
+        client_id: "replace-with-authentik-client-id"
+        client_secret: "replace-with-authentik-client-secret"
+        realm: "corrad-trustlayer"
+        set_userinfo_header: true
+      proxy-rewrite:
+        headers:
+          set:
+            x-auth-provider: "authentik"
+            x-gateway-secret: "replace-with-shared-secret"
+            x-request-id: "$request_id"
+      http-logger:
+        uri: http://logstash:8080/apisix/logs
+        batch_max_size: 1
+        include_req_body: false
+        include_resp_body: false
+    upstream:
+      type: roundrobin
+      nodes:
+        "host.docker.internal:4000": 1
+
+  - id: svc-sewaan-health
+    name: svc-sewaan-health
+    uri: /sewaan/health
+    methods:
+      - GET
+    plugins:
+      request-id: {}
+      proxy-rewrite:
+        headers:
+          set:
+            x-request-id: "$request_id"
+    upstream:
+      type: roundrobin
+      nodes:
+        "e-sewaan.internal:8080": 1
+
+  - id: svc-sewaan-protected
+    name: svc-sewaan-protected
+    uri: /sewaan/*
+    plugins:
+      request-id: {}
+      openid-connect:
+        bearer_only: true
+        discovery: "http://authentik-server:9000/application/o/corrad/.well-known/openid-configuration"
+        client_id: "replace-with-authentik-client-id"
+        client_secret: "replace-with-authentik-client-secret"
+        realm: "corrad-trustlayer"
+      proxy-rewrite:
+        headers:
+          set:
+            x-auth-provider: "authentik"
+            x-request-id: "$request_id"
+      http-logger:
+        uri: http://logstash:8080/apisix/logs
+        batch_max_size: 1
+        include_req_body: false
+        include_resp_body: false
+    upstream:
+      type: roundrobin
+      nodes:
+        "e-sewaan.internal:8080": 1
+
+  - id: svc-hartanah-health
+    name: svc-hartanah-health
+    uri: /hartanah/health
+    methods:
+      - GET
+    plugins:
+      request-id: {}
+      proxy-rewrite:
+        headers:
+          set:
+            x-request-id: "$request_id"
+    upstream:
+      type: roundrobin
+      nodes:
+        "e-hartanah.internal:8080": 1
+
+  - id: svc-hartanah-protected
+    name: svc-hartanah-protected
+    uri: /hartanah/*
+    plugins:
+      request-id: {}
+      openid-connect:
+        bearer_only: true
+        discovery: "http://authentik-server:9000/application/o/corrad/.well-known/openid-configuration"
+        client_id: "replace-with-authentik-client-id"
+        client_secret: "replace-with-authentik-client-secret"
+        realm: "corrad-trustlayer"
+      proxy-rewrite:
+        headers:
+          set:
+            x-auth-provider: "authentik"
+            x-request-id: "$request_id"
+      http-logger:
+        uri: http://logstash:8080/apisix/logs
+        batch_max_size: 1
+        include_req_body: false
+        include_resp_body: false
+    upstream:
+      type: roundrobin
+      nodes:
+        "e-hartanah.internal:8080": 1
+
+  - id: svc-educenter-health
+    name: svc-educenter-health
+    uri: /educenter/health
+    methods:
+      - GET
+    plugins:
+      request-id: {}
+      proxy-rewrite:
+        headers:
+          set:
+            x-request-id: "$request_id"
+    upstream:
+      type: roundrobin
+      nodes:
+        "educenter.internal:8080": 1
+
+  - id: svc-educenter-protected
+    name: svc-educenter-protected
+    uri: /educenter/*
+    plugins:
+      request-id: {}
+      openid-connect:
+        bearer_only: true
+        discovery: "http://authentik-server:9000/application/o/corrad/.well-known/openid-configuration"
+        client_id: "replace-with-authentik-client-id"
+        client_secret: "replace-with-authentik-client-secret"
+        realm: "corrad-trustlayer"
+      proxy-rewrite:
+        headers:
+          set:
+            x-auth-provider: "authentik"
+            x-request-id: "$request_id"
+      http-logger:
+        uri: http://logstash:8080/apisix/logs
+        batch_max_size: 1
+        include_req_body: false
+        include_resp_body: false
+    upstream:
+      type: roundrobin
+      nodes:
+        "educenter.internal:8080": 1
+
+global_rules:
+  - id: observability-defaults
+    plugins:
+      prometheus: {}
+
+#END

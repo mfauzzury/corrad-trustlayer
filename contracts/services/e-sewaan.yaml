@@ -1,0 +1,23 @@
+service_id: e-sewaan
+service_name: E-Sewaan
+owner_team: team-sewaan
+upstream_base_url: http://e-sewaan.internal:8080
+healthcheck_path: /health
+auth_mode: oidc_gateway
+rate_limit:
+  requests_per_second: 100
+  burst: 200
+routes:
+  - route_name: public-health
+    uri: /sewaan/health
+    methods: [GET]
+    auth_required: false
+    upstream_path: /health
+  - route_name: protected-api
+    uri: /sewaan/*
+    methods: [GET, POST, PUT, PATCH, DELETE]
+    auth_required: true
+    upstream_path: /*
+tags:
+  - domain:sewaan
+  - env:shared

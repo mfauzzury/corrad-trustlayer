@@ -1,0 +1,23 @@
+service_id: e-hartanah
+service_name: E-Hartanah
+owner_team: team-hartanah
+upstream_base_url: http://e-hartanah.internal:8080
+healthcheck_path: /health
+auth_mode: oidc_gateway
+rate_limit:
+  requests_per_second: 100
+  burst: 200
+routes:
+  - route_name: public-health
+    uri: /hartanah/health
+    methods: [GET]
+    auth_required: false
+    upstream_path: /health
+  - route_name: protected-api
+    uri: /hartanah/*
+    methods: [GET, POST, PUT, PATCH, DELETE]
+    auth_required: true
+    upstream_path: /*
+tags:
+  - domain:hartanah
+  - env:shared
