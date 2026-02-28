@@ -157,7 +157,7 @@ watch(() => route.path, syncOpenMenus, { immediate: true });
         <span v-if="site.siteTitle" class="h-full w-px bg-slate-200" />
 
         <router-link
-          :to="'/settings/users/' + auth.user?.id"
+          :to="'/access/users/' + auth.user?.id"
           class="group relative flex h-full items-center gap-2 px-3 transition-colors hover:bg-[var(--accent-600)]"
         >
           <div

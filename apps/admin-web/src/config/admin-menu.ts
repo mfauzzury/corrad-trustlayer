@@ -7,6 +7,7 @@ import {
   LayoutGrid,
   Menu,
   Settings,
+  Shield,
 } from "lucide-vue-next";
 
 export type MenuChild = {
@@ -40,7 +41,8 @@ export const DEFAULT_MENU: MenuGroupDef[] = [
     id: "portal",
     label: "Portal",
     items: [
-      { id: "dashboard", label: "Dashboard", to: "/", icon: Gauge },
+      { id: "dashboard", label: "General Dashboard", to: "/dashboard", icon: Gauge },
+      { id: "portal-dashboard", label: "Portal Dashboard", to: "/portal/dashboard", icon: Gauge },
       {
         id: "posts",
         label: "Posts",
@@ -83,12 +85,18 @@ export const DEFAULT_MENU: MenuGroupDef[] = [
         icon: Settings,
         children: [
           { label: "General", to: "/settings" },
-          { label: "Users", to: "/settings/users" },
-          { label: "Roles", to: "/settings/roles" },
           { label: "API Explorer", to: "/settings/api-explorer" },
           { label: "System", to: "/settings/system" },
         ],
       },
+    ],
+  },
+  {
+    id: "access-control",
+    label: "Access Control",
+    items: [
+      { id: "access-users", label: "Users", to: "/access/users", icon: Shield },
+      { id: "access-roles", label: "Roles", to: "/access/roles", icon: Shield },
     ],
   },
   {
@@ -102,16 +110,37 @@ export const DEFAULT_MENU: MenuGroupDef[] = [
         icon: Activity,
       },
       {
+        id: "api-attendance",
+        label: "Attendance",
+        to: "/platform/attendance",
+        icon: FileText,
+      },
+      {
         id: "api-registry",
         label: "API Registry",
         to: "/platform/api-registry",
         icon: FileText,
+        children: [
+          { label: "Dashboard", to: "/platform/api-registry" },
+          { label: "Register API", to: "/platform/api-registry/new" },
+        ],
       },
       {
         id: "api-audit-trail",
         label: "Audit Trail",
         to: "/platform/audit-trail",
         icon: FileText,
+        children: [
+          { label: "Events", to: "/platform/audit-trail/events" },
+          { label: "Policies", to: "/platform/audit-trail/policies" },
+          { label: "Exports", to: "/platform/audit-trail/exports" },
+        ],
+      },
+      {
+        id: "api-gateway-policies",
+        label: "Gateway Policies",
+        to: "/platform/gateway-policies",
+        icon: Shield,
       },
       {
         id: "api-logging",

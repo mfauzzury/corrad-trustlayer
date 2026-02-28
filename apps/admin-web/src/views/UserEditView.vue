@@ -112,7 +112,7 @@ async function saveProfile() {
         role: profileForm.value.role,
         isActive: profileForm.value.isActive,
       });
-      router.push("/settings/users");
+      router.push("/access/users");
       return;
     }
 
@@ -218,7 +218,7 @@ onMounted(load);
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-3">
           <router-link
-            to="/settings/users"
+            to="/access/users"
             class="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
             v-if="!isSelf"
           >
